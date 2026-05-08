@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Silver Spoon Bakery</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--pk:#b5256e;--pm:#e06097;--pl:#f4a0c0;--cr:#fff5f9;--s2:#fce4ec;--sp:#f8c8dc;--t1:#2d1020;--t2:#7a4060;--t3:#c090a8}
+body{background:linear-gradient(148deg,#2d0a1a,#7a1040 40%,#b5256e);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;font-family:'Manrope',sans-serif;gap:16px}
+.lbl{color:rgba(255,255,255,.35);font-size:9px;letter-spacing:3px;text-transform:uppercase;font-weight:700}
+
+/* CHASSIS */
+.chassis{width:375px;background:#161616;border-radius:50px;padding:12px;box-shadow:0 0 0 1.5px #3a3a3a,0 0 0 3px #111,0 50px 100px rgba(0,0,0,.7),inset 0 0 0 1px #2a2a2a;position:relative}
+.chassis::before{content:'';position:absolute;right:-3px;top:110px;width:3px;height:72px;background:#2a2a2a;border-radius:0 3px 3px 0;box-shadow:0 84px 0 #2a2a2a}
+.chassis::after{content:'';position:absolute;left:-3px;top:92px;width:3px;height:40px;background:#2a2a2a;border-radius:3px 0 0 3px;box-shadow:0 52px 0 #2a2a2a,0 98px 0 #2a2a2a}
+.screen{width:100%;border-radius:40px;overflow:hidden;background:var(--cr);height:740px;display:flex;flex-direction:column;position:relative}
+.di{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#000;border-radius:18px;z-index:200;display:flex;align-items:center;justify-content:center;gap:9px}
+.di-cam{width:9px;height:9px;border-radius:50%;background:#1a1a1a;border:1.5px solid #2a2a2a}
+.di-dot{width:5px;height:5px;border-radius:50%;background:#222}
+
+/* STATUS BAR */
+.sb{display:flex;align-items:center;justify-content:space-between;padding:14px 24px 0;height:48px;flex-shrink:0}
+.sb-time{font-size:13px;font-weight:700;color:var(--t1);letter-spacing:-.3px}
+.sb-r{display:flex;align-items:center;gap:5px}
+.sig{display:flex;align-items:flex-end;gap:1.5px}
+.sig s{display:block;width:2.5px;border-radius:1px;background:var(--t1)}
+.bat{width:22px;height:11px;border:1.5px solid var(--t1);border-radius:3px;position:relative;display:flex;align-items:center;padding:1.5px 2px}
+.bat::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:2.5px;height:4px;background:var(--t1);border-radius:0 1px 1px 0}
+.bat-f{height:100%;width:75%;background:var(--t1);border-radius:1px}
+
+/* PANELS */
+.panel{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;animation:su .24s cubic-bezier(.34,1.1,.64,1) both}
+.panel.on{display:flex}
+@keyframes su{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* TAB BAR */
+.tabs{background:rgba(255,245,249,.95);backdrop-filter:blur(20px);border-top:1px solid var(--sp);flex-shrink:0;padding:6px 0 0}
+.tab-row{display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0 5px;cursor:pointer}
+.tab-i{font-size:19px;line-height:1}
+.tab-l{font-size:8.5px;font-weight:600;color:var(--t3)}
+.tab.on .tab-l{color:var(--pk)}
+.hbar-wrap{height:18px;display:flex;align-items:center;justify-content:center}
+.hbar{width:120px;height:4px;background:var(--t1);border-radius:3px;opacity:.18}
+
+/* REUSABLE */
+.sec{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--t1);padding:14px 16px 8px}
+.ios-input{width:100%;background:var(--s2);border:1.5px solid transparent;border-radius:12px;padding:10px 13px;font-size:12px;color:var(--t1);outline:none;font-family:'Manrope',sans-serif}
+.ios-input:focus{border-color:var(--pl)}
+.ios-input::placeholder{color:var(--t3)}
+.big-btn{width:100%;border:none;border-radius:16px;padding:13px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif;background:linear-gradient(135deg,var(--pk),var(--pm));color:#fff;box-shadow:0 6px 20px rgba(181,37,110,.28)}
+.back-btn{position:absolute;top:8px;left:14px;background:rgba(255,255,255,.9);border:none;border-radius:18px;padding:6px 12px;font-size:11px;font-weight:700;color:var(--pk);font-family:'Manrope',sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+/* ══ HOME ══ */
+.home-hero{background:linear-gradient(148deg,#8b1a4a,#c2185b 55%,#e91e8c);padding:8px 18px 26px;position:relative;overflow:hidden;flex-shrink:0}
+.home-hero::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07);top:-60px;right:-40px}
+.brand{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#fff}
+.tagline{font-size:8.5px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.65);font-weight:600;margin-top:1px}
+.greet{font-size:12px;color:rgba(255,255,255,.82);margin-top:10px}
+.greet b{color:#fff;font-weight:700}
+.feat{margin:-18px 13px 0;background:#fff;border-radius:20px;box-shadow:0 8px 30px rgba(181,37,110,.15);padding:11px 13px;display:flex;align-items:center;gap:11px;position:relative;z-index:10}
+.feat-box{width:66px;height:66px;border-radius:16px;background:linear-gradient(135deg,#fce4ec,#f48fb1);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.feat-badge{font-size:8px;font-weight:800;color:var(--pk);text-transform:uppercase;letter-spacing:1.5px}
+.feat-name{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;color:var(--t1);margin-top:2px;line-height:1.2}
+.feat-price{font-size:13px;font-weight:800;color:var(--pk);margin-top:2px}
+.feat-btn{background:var(--pk);color:#fff;border:none;border-radius:12px;padding:5px 11px;font-size:10px;font-weight:700;cursor:pointer;font-family:'Manrope',sans-serif;margin-top:6px;display:block}
+.cat-row{display:flex;gap:8px;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none}
+.cat-row::-webkit-scrollbar{display:none}
+.cat-pill{flex-shrink:0;display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:16px;padding:10px 8px 8px;box-shadow:0 2px 10px rgba(181,37,110,.1);cursor:pointer;min-width:66px}
+.cp-i{font-size:22px}
+.cp-n{font-size:8.5px;font-weight:700;color:var(--pk);margin-top:5px;text-align:center;line-height:1.3}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 13px 18px}
+.icard{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(181,37,110,.1);cursor:pointer}
+.ithumb{height:76px;background:linear-gradient(135deg,#fce4ec,#f48fb1);display:flex;align-items:center;justify-content:center;font-size:30px;position:relative}
+.iheart{position:absolute;top:6px;right:6px;font-size:11px;background:rgba(255,255,255,.88);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ibody{padding:8px 10px 10px}
+.iname{font-size:11px;font-weight:700;color:var(--t1)}
+.iprice{font-size:12px;font-weight:800;color:var(--pk);margin-top:3px}
+
+/* ══ MENU ══ */
+.menu-hero{background:linear-gradient(148deg,#8b1a4a,#c2185b 55%,#e91e8c);padding:8px 18px 18px;flex-shrink:0;position:relative;overflow:hidden}
+.menu-hero::before{content:'';position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07);top:-50px;right:-30px}
+.menu-tabs{display:flex;gap:0;flex-shrink:0;background:#fff;border-bottom:1px solid var(--sp);overflow-x:auto;scrollbar-width:none}
+.menu-tabs::-webkit-scrollbar{display:none}
+.mtab{flex-shrink:0;padding:9px 14px;font-size:11px;font-weight:700;cursor:pointer;color:var(--t3);font-family:'Manrope',sans-serif;border-bottom:2px solid transparent;white-space:nowrap;transition:all .18s}
+.mtab.on{color:var(--pk);border-bottom-color:var(--pk)}
+.cat-section{display:none}
+.cat-section.on{display:block}
+.cat-title{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;color:var(--t1);padding:12px 16px 6px}
+.mi{display:flex;align-items:center;gap:10px;background:#fff;margin:0 13px 8px;padding:10px 12px;border-radius:16px;box-shadow:0 2px 8px rgba(181,37,110,.08);cursor:pointer}
+.mi-thumb{width:50px;height:50px;border-radius:12px;background:linear-gradient(135deg,#fce4ec,#f48fb1);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.mi-name{font-size:12px;font-weight:700;color:var(--t1)}
+.mi-desc{font-size:10px;color:var(--t3);margin-top:1px;line-height:1.4}
+.mi-right{margin-left:auto;text-align:right;flex-shrink:0}
+.mi-price{font-size:12px;font-weight:800;color:var(--pk)}
+.mi-add{background:var(--pk);color:#fff;border:none;border-radius:8px;padding:4px 9px;font-size:9px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif;margin-top:4px;display:block}
+
+/* ══ PRODUCT ══ */
+.prod-hero{height:175px;background:linear-gradient(160deg,#fce4ec,#f48fb1);display:flex;align-items:center;justify-content:center;font-size:72px;position:relative;flex-shrink:0}
+.prod-body{padding:14px 16px 0}
+.prod-tag{display:inline-flex;background:#fce4ec;color:var(--pk);font-size:9px;font-weight:800;padding:3px 10px;border-radius:18px;letter-spacing:1px;text-transform:uppercase}
+.prod-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--t1);margin-top:4px}
+.prod-price-disp{font-size:20px;font-weight:800;color:var(--pk);margin-top:2px}
+.prod-desc{font-size:11px;color:var(--t2);line-height:1.6;margin-top:6px}
+.opt-lbl{font-size:10px;font-weight:800;color:var(--t1);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:5px 12px;border-radius:18px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--sp);color:var(--t2);background:#fff;font-family:'Manrope',sans-serif}
+.chip.on{background:var(--pk);color:#fff;border-color:var(--pk)}
+.chip .mod{font-size:8.5px;font-weight:700;opacity:.8;margin-left:1px}
+
+/* ══ BASKET ══ */
+.stbar{padding:8px 18px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid var(--sp)}
+.st{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--t1)}
+.stsub{font-size:11px;color:var(--t3);margin-top:1px}
+.bi{display:flex;align-items:center;gap:10px;background:#fff;margin:0 13px 8px;padding:10px 12px;border-radius:16px;box-shadow:0 2px 8px rgba(181,37,110,.08)}
+.bi-thumb{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#fce4ec,#f48fb1);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.bi-name{font-size:12px;font-weight:700;color:var(--t1)}
+.bi-sub{font-size:10px;color:var(--t3);margin-top:1px}
+.bi-right{margin-left:auto;text-align:right;flex-shrink:0}
+.bi-price{font-size:12px;font-weight:800;color:var(--pk)}
+.qty-ctrl{display:flex;align-items:center;gap:6px;margin-top:5px;justify-content:flex-end}
+.qty-btn{width:22px;height:22px;border-radius:7px;border:none;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;line-height:1}
+.qty-minus{background:var(--s2);color:var(--pk)}
+.qty-plus{background:var(--pk);color:#fff}
+.qty-num{font-size:12px;font-weight:800;color:var(--t1);min-width:16px;text-align:center}
+.seg{display:flex;margin:4px 13px 0;background:var(--s2);border-radius:12px;padding:3px;gap:3px}
+.segb{flex:1;padding:7px 0;text-align:center;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;color:var(--t2);border:none;background:transparent;font-family:'Manrope',sans-serif}
+.segb.on{background:#fff;color:var(--pk);box-shadow:0 2px 6px rgba(181,37,110,.12)}
+/* Auto delivery calculation */
+.calc-box{margin-top:10px;border-radius:12px;overflow:hidden}
+.calc-loading{display:none;align-items:center;gap:10px;background:var(--s2);padding:10px 12px;border-radius:12px}
+.spin{width:18px;height:18px;border:2.5px solid var(--pl);border-top-color:var(--pk);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.calc-loading-txt{font-size:11px;font-weight:700;color:var(--pk)}
+.calc-result{display:none;background:linear-gradient(135deg,#fce4ec,#fff0f6);border:1.5px solid var(--pl);border-radius:12px;padding:11px 13px}
+.calc-result-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calc-ok{display:flex;align-items:center;gap:7px}
+.calc-ok-icon{font-size:16px}
+.calc-ok-txt{font-size:11px;font-weight:800;color:var(--pk)}
+.calc-fee-big{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--pk)}
+.calc-rows{display:flex;flex-direction:column;gap:4px}
+.calc-row{display:flex;justify-content:space-between;align-items:center}
+.calc-row-lbl{font-size:10px;color:var(--t3);font-weight:600}
+.calc-row-val{font-size:11px;font-weight:800;color:var(--t1)}
+.calc-note{font-size:9.5px;color:var(--t3);margin-top:7px;line-height:1.5}
+.no-address-hint{background:var(--s2);border-radius:12px;padding:10px 12px;font-size:11px;color:var(--t3);text-align:center;margin-top:8px;display:none}
+
+.addr-section{margin:10px 13px 0;background:#fff;border-radius:16px;padding:12px 13px;box-shadow:0 2px 8px rgba(181,37,110,.08)}
+.addr-title{font-size:10px;font-weight:800;color:var(--t1);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.addr-field{margin-bottom:8px}
+.addr-label{font-size:9.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;display:block}
+.addr-input{width:100%;background:var(--s2);border:1.5px solid transparent;border-radius:10px;padding:8px 11px;font-size:12px;color:var(--t1);outline:none;font-family:'Manrope',sans-serif}
+.addr-input:focus{border-color:var(--pl)}
+.addr-input::placeholder{color:var(--t3)}
+.addr-row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sumbox{margin:10px 13px 0;background:#fff;border-radius:16px;padding:12px 13px;box-shadow:0 2px 8px rgba(181,37,110,.08)}
+.sumrow{display:flex;justify-content:space-between;margin-bottom:8px}
+.sumlbl{font-size:12px;color:var(--t2)}
+.sumval{font-size:12px;font-weight:700;color:var(--t1)}
+.sumdiv{height:1px;background:var(--sp);margin:3px 0 10px}
+.sumtlbl{font-size:13px;font-weight:800;color:var(--t1)}
+.sumtval{font-size:15px;font-weight:800;color:var(--pk)}
+.pay-section{margin:10px 13px 0;background:#fff;border-radius:18px;padding:13px;box-shadow:0 2px 8px rgba(181,37,110,.08)}
+.pay-title{font-size:11px;font-weight:800;color:var(--t1);margin-bottom:10px}
+.pay-grid{display:flex;flex-direction:column;gap:8px}
+.pay-opt{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:13px;border:1.5px solid var(--sp);background:#fff;cursor:pointer}
+.pay-opt.on{border-color:var(--pk);background:#fff5f9}
+.pay-ico-wrap{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.pay-ico-wrap.apple{background:#000}
+.pay-ico-wrap.card{background:linear-gradient(135deg,#1a237e,#3949ab)}
+.pay-ico-wrap.cash{background:linear-gradient(135deg,#1b5e20,#388e3c)}
+.pay-name{font-size:12px;font-weight:800;color:var(--t1)}
+.pay-sub{font-size:10px;color:var(--t3);margin-top:1px}
+.pay-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--sp);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;color:transparent;margin-left:auto}
+.pay-opt.on .pay-check{background:var(--pk);border-color:var(--pk);color:#fff}
+.card-form{margin-top:10px;padding-top:10px;border-top:1px solid var(--sp);display:none;flex-direction:column;gap:8px}
+.card-form.show{display:flex}
+.cf-label{font-size:9.5px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;display:block}
+.cf-input{width:100%;background:var(--s2);border:1.5px solid transparent;border-radius:10px;padding:9px 12px;font-size:12px;color:var(--t1);outline:none;font-family:'Manrope',sans-serif}
+.cf-input:focus{border-color:var(--pl)}
+.cf-input::placeholder{color:var(--t3)}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cdi{height:20px;width:32px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff}
+.secure-note{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--t3)}
+.empty-basket{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 24px;text-align:center;gap:10px}
+.eb-icon{font-size:44px}
+.eb-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--t1)}
+.eb-sub{font-size:12px;color:var(--t3);line-height:1.6}
+.eb-btn{background:var(--pk);color:#fff;border:none;border-radius:14px;padding:10px 24px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif;margin-top:6px}
+
+/* ══ TRACKING — REAL TIME ══ */
+.th{background:linear-gradient(148deg,#8b1a4a,#c2185b 60%,#e91e8c);padding:8px 18px 32px;position:relative;overflow:hidden;flex-shrink:0}
+.th::before{content:'🚚';position:absolute;right:14px;bottom:6px;font-size:44px;opacity:.15}
+.tid{font-size:9.5px;font-weight:800;color:rgba(255,255,255,.6);letter-spacing:2px;text-transform:uppercase;margin-top:5px}
+.ttitle{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#fff;margin-top:2px}
+.tsub{font-size:11px;color:rgba(255,255,255,.65);margin-top:3px}
+.etaf{margin:-18px 13px 0;background:#fff;border-radius:18px;box-shadow:0 8px 26px rgba(181,37,110,.18);padding:13px 16px;display:flex;align-items:center;gap:13px;position:relative;z-index:10}
+.etac{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#fce4ec,#f48fb1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.etal{font-size:9px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px}
+.etav{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--t1)}
+.etan{font-size:10px;color:var(--t3);margin-top:1px}
+/* Live timer badge */
+.live-badge{display:inline-flex;align-items:center;gap:5px;background:#fce4ec;border-radius:20px;padding:4px 10px;margin-top:4px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--pk);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+.live-txt{font-size:9.5px;font-weight:800;color:var(--pk)}
+/* Progress */
+.progw{margin:14px 13px 0;background:var(--sp);border-radius:10px;height:5px;overflow:hidden}
+.progf{height:100%;width:0%;background:linear-gradient(90deg,var(--pk),var(--pl));border-radius:10px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.progl{display:flex;justify-content:space-between;margin:4px 2px 0;font-size:8.5px;color:var(--t3);font-weight:600}
+/* Timeline */
+.tl{padding:14px 16px 8px}
+.tls{display:flex;gap:11px;margin-bottom:0}
+.tlcol{display:flex;flex-direction:column;align-items:center}
+.tln{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:all .5s}
+.tln.done{background:var(--pk);color:#fff}
+.tln.now{background:var(--pm);color:#fff;box-shadow:0 0 0 4px rgba(224,96,151,.2);animation:glow .9s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 3px rgba(224,96,151,.2)}to{box-shadow:0 0 0 6px rgba(224,96,151,.25)}}
+.tln.wait{background:var(--s2);color:var(--t3)}
+.tlline{width:2px;flex:1;min-height:16px;margin:3px 0;transition:background .8s}
+.tlline.done{background:var(--pk)}
+.tlline.wait{background:var(--sp)}
+.tlcon{padding:3px 0 16px}
+.tlname{font-size:12px;font-weight:700;color:var(--t1);transition:color .4s}
+.tlname.dim{color:var(--t3)}
+.tltime{font-size:10px;color:var(--t3);margin-top:1px}
+.tl-status-tag{display:inline-flex;background:var(--s2);color:var(--pk);font-size:8.5px;font-weight:800;padding:2px 7px;border-radius:8px;margin-top:3px}
+.mapstub{margin:0 13px 18px;height:90px;border-radius:16px;background:linear-gradient(135deg,#fce4ec,#f8bbd0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.mapstub-t{font-size:10px;font-weight:700;color:var(--pk)}
+/* Delivered celebration */
+.delivered-banner{margin:10px 13px 0;background:linear-gradient(135deg,#fce4ec,#f8bbd0);border-radius:16px;padding:14px;text-align:center;border:1.5px solid var(--pl);display:none}
+.delivered-banner.show{display:block}
+.db-icon{font-size:32px;margin-bottom:6px}
+.db-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--pk);margin-bottom:3px}
+.db-sub{font-size:11px;color:var(--t3);line-height:1.5}
+
+/* ══ CATERING ══ */
+.cath{background:linear-gradient(148deg,#6a0f36,#b5256e 60%,#e91e8c);padding:8px 18px 26px;position:relative;overflow:hidden;flex-shrink:0}
+.cath::before{content:'🎉';position:absolute;right:14px;top:18px;font-size:50px;opacity:.15}
+.catht{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#fff;margin-top:5px;line-height:1.2}
+.caths{font-size:11px;color:rgba(255,255,255,.65);margin-top:5px;line-height:1.6}
+.pkg{background:#fff;margin:0 13px 8px;border-radius:16px;padding:11px 13px;box-shadow:0 2px 10px rgba(181,37,110,.08);display:flex;align-items:center;gap:10px}
+.pkgi{width:44px;height:44px;border-radius:12px;background:#fce4ec;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px}
+.pkgn{font-size:13px;font-weight:800;color:var(--t1)}
+.pkgd{font-size:10px;color:var(--t3);margin-top:2px;line-height:1.4}
+.pkgp{font-size:12px;font-weight:800;color:var(--pk);margin-left:auto;white-space:nowrap}
+.qcard{margin:0 13px 18px;background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(181,37,110,.08)}
+.qct{font-size:13px;font-weight:800;color:var(--t1);margin-bottom:11px}
+.fg{margin-bottom:9px}
+.fl{font-size:9.5px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;display:block}
+.fi{width:100%;background:var(--s2);border:1.5px solid transparent;border-radius:10px;padding:8px 11px;font-size:12px;color:var(--t1);outline:none;font-family:'Manrope',sans-serif}
+.fi:focus{border-color:var(--pl)}
+.fi::placeholder{color:var(--t3)}
+.qbtn{width:100%;background:var(--pk);color:#fff;border:none;border-radius:12px;padding:11px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif;margin-top:3px;transition:all .2s}
+/* Quote success card */
+.quote-success{display:none;text-align:center;padding:20px 16px}
+.quote-success.show{display:block}
+.qs-icon{font-size:48px;margin-bottom:10px}
+.qs-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--pk);margin-bottom:6px}
+.qs-sub{font-size:12px;color:var(--t3);line-height:1.65;margin-bottom:16px}
+.qs-details{background:var(--s2);border-radius:14px;padding:13px;text-align:left;margin-bottom:14px}
+.qs-det-title{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.qs-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:11px}
+.qs-row:last-child{margin-bottom:0}
+.qs-label{color:var(--t3);font-weight:600}
+.qs-val{color:var(--t1);font-weight:700;text-align:right;max-width:60%}
+.qs-ref{background:#fff;border:1.5px solid var(--sp);border-radius:10px;padding:10px 13px;margin-bottom:14px;text-align:center}
+.qs-ref-label{font-size:9.5px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.qs-ref-num{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--pk)}
+.qs-back-btn{background:var(--s2);color:var(--pk);border:none;border-radius:12px;padding:10px 22px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif}
+
+/* ══ PROFILE ══ */
+.ph{background:linear-gradient(148deg,#8b1a4a,#c2185b);padding:8px 18px 42px;text-align:center;flex-shrink:0}
+.avar{width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:30px;margin:8px auto 0;border:2px solid rgba(255,255,255,.4)}
+.pname{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:#fff;margin-top:8px}
+.pphone{font-size:11px;color:rgba(255,255,255,.65);margin-top:2px}
+.ocard{display:flex;align-items:center;gap:10px;background:#fff;margin:0 13px 7px;padding:10px 12px;border-radius:16px;box-shadow:0 2px 8px rgba(181,37,110,.08)}
+.ocimg{width:42px;height:42px;border-radius:11px;background:#fce4ec;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ocn{font-size:12px;font-weight:700;color:var(--t1)}
+.ocd{font-size:10px;color:var(--t3);margin-top:1px}
+.reorder{background:#fce4ec;color:var(--pk);border:none;border-radius:7px;padding:3px 9px;font-size:9px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif;margin-top:4px;display:inline-block}
+.ocp{font-size:13px;font-weight:800;color:var(--pk);margin-left:auto}
+.contact-card{margin:0 13px 10px;background:#fff;border-radius:16px;padding:13px;box-shadow:0 2px 8px rgba(181,37,110,.08)}
+.cc-title{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.cc-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cc-row:last-child{margin-bottom:0}
+.cc-icon{width:32px;height:32px;border-radius:9px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.cc-lbl{font-size:9.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px}
+.cc-val{font-size:12px;font-weight:600;color:var(--t1);margin-top:1px}
+
+/* PILLS */
+.pills{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:420px}
+.pill{padding:6px 13px;border-radius:18px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);font-size:10px;font-weight:700;cursor:pointer;font-family:'Manrope',sans-serif}
+.pill.on{border-color:#f4a0c0;background:rgba(244,160,192,.15);color:#f4a0c0}
+</style>
+</head>
+<body>
+<div class="lbl">Silver Spoon Bakery — iOS App Preview</div>
+
+<div class="chassis">
+  <div class="di"><div class="di-dot"></div><div class="di-cam"></div><div class="di-dot"></div></div>
+  <div class="screen">
+    <div class="sb">
+      <span class="sb-time">9:41</span>
+      <div class="sb-r">
+        <div class="sig"><s style="height:4px"></s><s style="height:7px"></s><s style="height:10px"></s><s style="height:13px;opacity:.3"></s></div>
+        <svg width="15" height="11" viewBox="0 0 16 12" fill="none"><circle cx="8" cy="10.5" r="1" fill="#2d1020"/><path d="M5.5 7.5Q8 5 10.5 7.5" stroke="#2d1020" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M3 5Q8 1 13 5" stroke="#2d1020" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>
+        <div class="bat"><div class="bat-f"></div></div>
+      </div>
+    </div>
+
+    <!-- ══ HOME ══ -->
+    <div class="panel on" id="p-home">
+      <div class="home-hero">
+        <div class="brand">Silver Spoon</div>
+        <div class="tagline">Bakery &amp; Patisserie · Houston, TX</div>
+        <div class="greet">Good morning, <b>Ruby 👋</b></div>
+      </div>
+      <div class="scroll">
+        <div class="feat">
+          <div class="feat-box">🎂</div>
+          <div>
+            <div class="feat-badge">⭐ Today's Special</div>
+            <div class="feat-name">Strawberry Dream Cake</div>
+            <div class="feat-price">$70.00</div>
+            <button class="feat-btn" onclick="showProduct('🎂','Strawberry Dream Cake',70,'🎂 Custom Cake','Fresh strawberry layers with whipped cream frosting.')">Order Now →</button>
+          </div>
+        </div>
+        <div class="sec">Browse Categories</div>
+        <div class="cat-row">
+          <div class="cat-pill" onclick="showMenuCat('cakes')"><div class="cp-i">🎂</div><div class="cp-n">Custom Cakes</div></div>
+          <div class="cat-pill" onclick="showMenuCat('cupcakes')"><div class="cp-i">🧁</div><div class="cp-n">Daily Treats</div></div>
+          <div class="cat-pill" onclick="show('catering')"><div class="cp-i">🎉</div><div class="cp-n">Catering</div></div>
+          <div class="cat-pill" onclick="showMenuCat('pastries')"><div class="cp-i">🥐</div><div class="cp-n">Pastries</div></div>
+          <div class="cat-pill" onclick="showMenuCat('desserts')"><div class="cp-i">🍫</div><div class="cp-n">Desserts</div></div>
+        </div>
+        <div class="sec">Popular Items</div>
+        <div class="grid">
+          <div class="icard" onclick="showProduct('🎂','Strawberry Dream Cake',70,'🎂 Custom Cake','Fresh strawberry layers with whipped cream frosting.')"><div class="ithumb">🎂<div class="iheart">🤍</div></div><div class="ibody"><div class="iname">Strawberry Dream</div><div class="iprice">$70.00</div></div></div>
+          <div class="icard" onclick="showProduct('🧁','Red Velvet Cupcakes',22,'🧁 Cupcakes','A dozen red velvet cupcakes with cream cheese frosting.')"><div class="ithumb">🧁<div class="iheart">🤍</div></div><div class="ibody"><div class="iname">Red Velvet Cupcakes</div><div class="iprice">$22.00</div></div></div>
+          <div class="icard" onclick="showProduct('🥐','Butter Croissant',4.50,'🥐 Pastries','Flaky golden croissant baked fresh every morning.')"><div class="ithumb">🥐<div class="iheart">🤍</div></div><div class="ibody"><div class="iname">Butter Croissant</div><div class="iprice">$4.50</div></div></div>
+          <div class="icard" onclick="showProduct('🍩','Glazed Donuts',14,'🍫 Desserts','Half dozen classic glazed donuts made fresh daily.')"><div class="ithumb">🍩<div class="iheart">🤍</div></div><div class="ibody"><div class="iname">Glazed Donuts ×6</div><div class="iprice">$14.00</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MENU ══ -->
+    <div class="panel" id="p-menu">
+      <div class="menu-hero">
+        <div class="brand" style="font-size:20px">Our Menu</div>
+        <div class="tagline">Fresh Baked Daily · Houston, TX</div>
+      </div>
+      <div class="menu-tabs" id="menu-tabs">
+        <div class="mtab on" data-cat="cakes"    onclick="switchCat(this)">🎂 Custom Cakes</div>
+        <div class="mtab"    data-cat="cupcakes" onclick="switchCat(this)">🧁 Cupcakes</div>
+        <div class="mtab"    data-cat="pastries" onclick="switchCat(this)">🥐 Pastries</div>
+        <div class="mtab"    data-cat="desserts" onclick="switchCat(this)">🍫 Desserts</div>
+      </div>
+      <div class="scroll" id="menu-scroll">
+        <div class="cat-section on" id="cat-cakes">
+          <div class="cat-title">🎂 Custom Cakes</div>
+          <div class="mi" onclick="showProduct('🎂','Strawberry Dream Cake',70,'🎂 Custom Cake','Fresh strawberry layers with whipped cream frosting.')"><div class="mi-thumb">🎂</div><div style="flex:1"><div class="mi-name">Strawberry Dream Cake</div><div class="mi-desc">Strawberry layers · Whipped cream</div></div><div class="mi-right"><div class="mi-price">from $60</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🎂','Chocolate Fudge Cake',65,'🎂 Custom Cake','Rich dark chocolate layers with silky fudge frosting.')"><div class="mi-thumb">🎂</div><div style="flex:1"><div class="mi-name">Chocolate Fudge Cake</div><div class="mi-desc">Dark chocolate · Fudge frosting</div></div><div class="mi-right"><div class="mi-price">from $55</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🎂','Red Velvet Cake',68,'🎂 Custom Cake','Classic red velvet with tangy cream cheese frosting.')"><div class="mi-thumb">🎂</div><div style="flex:1"><div class="mi-name">Red Velvet Cake</div><div class="mi-desc">Classic layers · Cream cheese</div></div><div class="mi-right"><div class="mi-price">from $58</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🎂','Vanilla Bean Cake',60,'🎂 Custom Cake','Light vanilla sponge with silky buttercream frosting.')"><div class="mi-thumb">🎂</div><div style="flex:1"><div class="mi-name">Vanilla Bean Cake</div><div class="mi-desc">Light sponge · Vanilla buttercream</div></div><div class="mi-right"><div class="mi-price">from $50</div><button class="mi-add">+ Add</button></div></div>
+          <div style="height:12px"></div>
+        </div>
+        <div class="cat-section" id="cat-cupcakes">
+          <div class="cat-title">🧁 Cupcakes</div>
+          <div class="mi" onclick="showProduct('🧁','Red Velvet Cupcakes',22,'🧁 Cupcakes','A dozen red velvet cupcakes with cream cheese frosting.')"><div class="mi-thumb">🧁</div><div style="flex:1"><div class="mi-name">Red Velvet Cupcakes</div><div class="mi-desc">Dozen · Cream cheese frosting</div></div><div class="mi-right"><div class="mi-price">$22.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🧁','Chocolate Fudge Cupcakes',24,'🧁 Cupcakes','Rich chocolate cupcakes topped with silky fudge buttercream.')"><div class="mi-thumb">🧁</div><div style="flex:1"><div class="mi-name">Chocolate Fudge Cupcakes</div><div class="mi-desc">Dozen · Fudge buttercream</div></div><div class="mi-right"><div class="mi-price">$24.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🧁','Strawberry Shortcake Cupcakes',26,'🧁 Cupcakes','Light vanilla cupcakes filled with fresh strawberry compote.')"><div class="mi-thumb">🧁</div><div style="flex:1"><div class="mi-name">Strawberry Shortcake</div><div class="mi-desc">Dozen · Strawberry filling</div></div><div class="mi-right"><div class="mi-price">$26.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🧁','Vanilla Buttercream Cupcakes',20,'🧁 Cupcakes','Classic vanilla cupcakes with a swirl of smooth buttercream.')"><div class="mi-thumb">🧁</div><div style="flex:1"><div class="mi-name">Vanilla Buttercream</div><div class="mi-desc">Dozen · Classic swirl</div></div><div class="mi-right"><div class="mi-price">$20.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🧁','Lemon Zest Cupcakes',23,'🧁 Cupcakes','Zesty lemon cupcakes with a tangy lemon curd centre.')"><div class="mi-thumb">🧁</div><div style="flex:1"><div class="mi-name">Lemon Zest Cupcakes</div><div class="mi-desc">Dozen · Lemon curd centre</div></div><div class="mi-right"><div class="mi-price">$23.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🧁','Cookies & Cream Cupcakes',25,'🧁 Cupcakes','Oreo-studded cupcakes with cookies and cream frosting.')"><div class="mi-thumb">🧁</div><div style="flex:1"><div class="mi-name">Cookies &amp; Cream</div><div class="mi-desc">Dozen · Oreo crumble topping</div></div><div class="mi-right"><div class="mi-price">$25.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🧁','Caramel Pecan Cupcakes',27,'🧁 Cupcakes','Brown sugar cupcakes drizzled with salted caramel and pecans.')"><div class="mi-thumb">🧁</div><div style="flex:1"><div class="mi-name">Caramel Pecan</div><div class="mi-desc">Dozen · Salted caramel drizzle</div></div><div class="mi-right"><div class="mi-price">$27.00</div><button class="mi-add">+ Add</button></div></div>
+          <div style="height:12px"></div>
+        </div>
+        <div class="cat-section" id="cat-pastries">
+          <div class="cat-title">🥐 Pastries</div>
+          <div class="mi" onclick="showProduct('🥐','Butter Croissant',4.50,'🥐 Pastries','Flaky golden croissant baked fresh every morning.')"><div class="mi-thumb">🥐</div><div style="flex:1"><div class="mi-name">Butter Croissant</div><div class="mi-desc">Single · Baked fresh daily</div></div><div class="mi-right"><div class="mi-price">$4.50</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🍫','Chocolate Croissant',5.50,'🥐 Pastries','Buttery croissant filled with rich dark chocolate.')"><div class="mi-thumb">🍫</div><div style="flex:1"><div class="mi-name">Chocolate Croissant</div><div class="mi-desc">Single · Dark chocolate filled</div></div><div class="mi-right"><div class="mi-price">$5.50</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🥐','Ham & Cheese Croissant',6.50,'🥐 Pastries','Savory croissant stuffed with smoked ham and melted cheese.')"><div class="mi-thumb">🥐</div><div style="flex:1"><div class="mi-name">Ham &amp; Cheese Croissant</div><div class="mi-desc">Single · Smoked ham &amp; cheese</div></div><div class="mi-right"><div class="mi-price">$6.50</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🌀','Cinnamon Roll',5.00,'🥐 Pastries','Soft pillowy cinnamon roll with cream cheese glaze.')"><div class="mi-thumb">🌀</div><div style="flex:1"><div class="mi-name">Cinnamon Roll</div><div class="mi-desc">Single · Cream cheese glaze</div></div><div class="mi-right"><div class="mi-price">$5.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🍥','Almond Danish',5.50,'🥐 Pastries','Flaky Danish pastry topped with almond cream and sliced almonds.')"><div class="mi-thumb">🍥</div><div style="flex:1"><div class="mi-name">Almond Danish</div><div class="mi-desc">Single · Almond cream topping</div></div><div class="mi-right"><div class="mi-price">$5.50</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🫐','Blueberry Muffin',4.00,'🥐 Pastries','Moist muffin bursting with fresh blueberries and a crunchy sugar top.')"><div class="mi-thumb">🫐</div><div style="flex:1"><div class="mi-name">Blueberry Muffin</div><div class="mi-desc">Single · Sugar crumble top</div></div><div class="mi-right"><div class="mi-price">$4.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🍞','Pecan Sticky Bun',6.50,'🥐 Pastries','Warm sticky bun loaded with pecans and caramel glaze.')"><div class="mi-thumb">🍞</div><div style="flex:1"><div class="mi-name">Pecan Sticky Bun</div><div class="mi-desc">Single · Caramel &amp; pecan glaze</div></div><div class="mi-right"><div class="mi-price">$6.50</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🥐','Cheese Twist',4.50,'🥐 Pastries','Crispy puff pastry twist filled with seasoned cream cheese.')"><div class="mi-thumb">🥐</div><div style="flex:1"><div class="mi-name">Cheese Twist</div><div class="mi-desc">Single · Seasoned cream cheese</div></div><div class="mi-right"><div class="mi-price">$4.50</div><button class="mi-add">+ Add</button></div></div>
+          <div style="height:12px"></div>
+        </div>
+        <div class="cat-section" id="cat-desserts">
+          <div class="cat-title">🍫 Desserts</div>
+          <div class="mi" onclick="showProduct('🧁','Strawberry Macarons',28,'🍫 Desserts','12 delicate French macarons with strawberry buttercream.')"><div class="mi-thumb">🧁</div><div style="flex:1"><div class="mi-name">Strawberry Macarons</div><div class="mi-desc">12-pack · French style</div></div><div class="mi-right"><div class="mi-price">$28.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🍩','Glazed Donuts',14,'🍫 Desserts','Half dozen classic glazed donuts made fresh daily.')"><div class="mi-thumb">🍩</div><div style="flex:1"><div class="mi-name">Glazed Donuts</div><div class="mi-desc">Half dozen · Classic glaze</div></div><div class="mi-right"><div class="mi-price">$14.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🍫','Chocolate Brownies',12,'🍫 Desserts','4 fudgy dark chocolate brownies with a crispy top.')"><div class="mi-thumb">🍫</div><div style="flex:1"><div class="mi-name">Chocolate Brownies</div><div class="mi-desc">4-pack · Fudgy dark chocolate</div></div><div class="mi-right"><div class="mi-price">$12.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('🍰','Cheesecake Slice',8.00,'🍫 Desserts','Creamy New York-style cheesecake on a graham cracker base.')"><div class="mi-thumb">🍰</div><div style="flex:1"><div class="mi-name">Cheesecake Slice</div><div class="mi-desc">Single · Graham cracker base</div></div><div class="mi-right"><div class="mi-price">$8.00</div><button class="mi-add">+ Add</button></div></div>
+          <div class="mi" onclick="showProduct('☕','Tiramisu Cup',9.00,'🍫 Desserts','Individual tiramisu with espresso-soaked ladyfingers and mascarpone.')"><div class="mi-thumb">☕</div><div style="flex:1"><div class="mi-name">Tiramisu Cup</div><div class="mi-desc">Individual · Espresso &amp; mascarpone</div></div><div class="mi-right"><div class="mi-price">$9.00</div><button class="mi-add">+ Add</button></div></div>
+          <div style="height:12px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PRODUCT ══ -->
+    <div class="panel" id="p-order">
+      <div class="prod-hero"><span id="prod-emoji">🎂</span><button class="back-btn" onclick="show('menu')">‹ Menu</button></div>
+      <div class="scroll">
+        <div class="prod-body">
+          <div class="prod-tag" id="prod-tag">🎂 Custom Cake</div>
+          <div class="prod-title" id="prod-title">Strawberry Dream Cake</div>
+          <div class="prod-price-disp" id="prod-price-disp">$70.00</div>
+          <div class="prod-desc" id="prod-desc">Fresh strawberry layers with whipped cream frosting.</div>
+          <div class="opt-lbl">Size</div>
+          <div class="chips" id="size-chips">
+            <div class="chip" data-mod="-10" onclick="pickOption(this,'size')">Small<span class="mod">−$10</span></div>
+            <div class="chip on" data-mod="0" onclick="pickOption(this,'size')">Medium</div>
+            <div class="chip" data-mod="15" onclick="pickOption(this,'size')">Large<span class="mod">+$15</span></div>
+          </div>
+          <div class="opt-lbl">Flavor</div>
+          <div class="chips" id="flavor-chips">
+            <div class="chip on" data-mod="0" onclick="pickOption(this,'flavor')">Original</div>
+            <div class="chip" data-mod="5" onclick="pickOption(this,'flavor')">Chocolate<span class="mod">+$5</span></div>
+            <div class="chip" data-mod="0" onclick="pickOption(this,'flavor')">Vanilla</div>
+            <div class="chip" data-mod="3" onclick="pickOption(this,'flavor')">Lemon<span class="mod">+$3</span></div>
+          </div>
+          <div class="opt-lbl">Custom Message</div>
+          <input class="ios-input" style="margin-top:5px" placeholder="e.g. Happy Birthday Ruby! 🎉"/>
+        </div>
+        <div style="padding:13px 16px 20px">
+          <button class="big-btn" id="prod-add-btn" onclick="addToBasket()">🧺 Add to Basket — $70.00</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ BASKET ══ -->
+    <div class="panel" id="p-basket">
+      <div class="stbar"><div><div class="st">Basket 🧺</div><div class="stsub" id="basket-count">3 items</div></div></div>
+      <div class="scroll">
+        <div id="basket-items" style="padding-top:8px"></div>
+        <div style="padding:4px 0 6px">
+          <div style="padding:0 16px 6px;font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.8px">Delivery Option</div>
+          <div class="seg">
+            <button class="segb on" id="del-btn" onclick="setDelivery(true)">🚚 Delivery</button>
+            <button class="segb" id="pic-btn" onclick="setDelivery(false)">🏪 Pickup</button>
+          </div>
+        </div>
+        <div class="addr-section" id="addr-section">
+          <div class="addr-title">🏠 Delivery Address</div>
+          <div style="background:var(--s2);border-radius:10px;padding:8px 10px;margin-bottom:10px;display:flex;align-items:center;gap:7px">
+            <span style="font-size:14px">📍</span>
+            <div>
+              <div style="font-size:9px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.8px">Shop Location</div>
+              <div style="font-size:11px;font-weight:700;color:var(--t1)">4821 Westheimer Rd, Houston TX 77056</div>
+            </div>
+          </div>
+          <div class="addr-field"><label class="addr-label">Street Address</label><input class="addr-input" id="addr-street" placeholder="e.g. 123 Main St, Apt 4B" oninput="onAddressInput()"/></div>
+          <div class="addr-row2">
+            <div class="addr-field"><label class="addr-label">City</label><input class="addr-input" id="addr-city" placeholder="Houston" oninput="onAddressInput()"/></div>
+            <div class="addr-field"><label class="addr-label">ZIP Code</label><input class="addr-input" id="addr-zip" placeholder="77056" maxlength="5" oninput="onAddressInput()"/></div>
+          </div>
+          <div class="addr-field" style="margin-bottom:10px"><label class="addr-label">State</label><input class="addr-input" id="addr-state" placeholder="TX" oninput="onAddressInput()"/></div>
+          <!-- hint shown before typing -->
+          <div class="no-address-hint" id="no-addr-hint" style="display:block">Fill in your address above — delivery fee will be calculated automatically 📦</div>
+          <!-- spinner while calculating -->
+          <div class="calc-loading" id="calc-loading">
+            <div class="spin"></div>
+            <div class="calc-loading-txt" id="calc-loading-txt">Calculating route from shop…</div>
+          </div>
+          <!-- result card -->
+          <div class="calc-result" id="calc-result">
+            <div class="calc-result-top">
+              <div class="calc-ok"><div class="calc-ok-icon">✅</div><div class="calc-ok-txt">Route Calculated</div></div>
+              <div class="calc-fee-big" id="calc-fee-txt">$4.99</div>
+            </div>
+            <div class="calc-rows">
+              <div class="calc-row"><span class="calc-row-lbl">📍 From (Shop)</span><span class="calc-row-val">Westheimer Rd, Houston</span></div>
+              <div class="calc-row"><span class="calc-row-lbl">🏠 To (Your address)</span><span class="calc-row-val" id="calc-to-addr">—</span></div>
+              <div class="calc-row"><span class="calc-row-lbl">📏 Est. Distance</span><span class="calc-row-val" id="calc-dist">—</span></div>
+              <div class="calc-row"><span class="calc-row-lbl">⏱️ Est. Delivery Time</span><span class="calc-row-val" id="calc-time">—</span></div>
+            </div>
+            <div class="calc-note">Fee applied automatically to your order. Exact distance may vary slightly.</div>
+          </div>
+        </div>
+        <div class="sumbox">
+          <div class="sumrow"><span class="sumlbl">Subtotal</span><span class="sumval" id="sum-sub">$0.00</span></div>
+          <div class="sumrow"><span class="sumlbl">Delivery fee</span><span class="sumval" id="sum-del">$4.99</span></div>
+          <div class="sumrow"><span class="sumlbl">Tax (3%)</span><span class="sumval" id="sum-tax">$0.00</span></div>
+          <div class="sumdiv"></div>
+          <div class="sumrow"><span class="sumtlbl">Total</span><span class="sumtval" id="sum-total">$0.00</span></div>
+        </div>
+        <div class="pay-section">
+          <div class="pay-title">💳 Payment Method</div>
+          <div class="pay-grid">
+            <div class="pay-opt on" onclick="pickPay(this,'apple')"><div class="pay-ico-wrap apple">🍎</div><div style="flex:1"><div class="pay-name">Apple Pay</div><div class="pay-sub">Touch ID · Instant &amp; secure</div></div><div class="pay-check">✓</div></div>
+            <div class="pay-opt" onclick="pickPay(this,'card')"><div class="pay-ico-wrap card">💳</div><div style="flex:1"><div class="pay-name">Credit / Debit Card</div><div class="pay-sub">Visa, Mastercard, Amex</div></div><div class="pay-check">✓</div></div>
+            <div class="card-form" id="card-form">
+              <div><div style="display:flex;gap:5px;margin-bottom:3px"><div class="cdi" style="background:#1a237e">VISA</div><div class="cdi" style="background:#b71c1c">MC</div><div class="cdi" style="background:#0d47a1">AMEX</div></div></div>
+              <div><label class="cf-label">Card Number</label><input class="cf-input" placeholder="1234  5678  9012  3456" maxlength="19" oninput="fmtCard(this)"/></div>
+              <div><label class="cf-label">Name on Card</label><input class="cf-input" placeholder="Ruby Scott"/></div>
+              <div class="cf-row">
+                <div><label class="cf-label">Expiry</label><input class="cf-input" placeholder="MM / YY" maxlength="7" oninput="fmtExpiry(this)"/></div>
+                <div><label class="cf-label">CVV</label><input class="cf-input" placeholder="•••" maxlength="4" type="password"/></div>
+              </div>
+              <div class="secure-note">🔒 <span>Encrypted &amp; secure</span></div>
+            </div>
+            <div class="pay-opt" onclick="pickPay(this,'cash')"><div class="pay-ico-wrap cash">💵</div><div style="flex:1"><div class="pay-name">Cash on Delivery</div><div class="pay-sub">Pay when your order arrives</div></div><div class="pay-check">✓</div></div>
+          </div>
+        </div>
+        <div style="padding:13px 13px 20px">
+          <button class="big-btn" id="place-btn" onclick="placeOrder()">Place Order →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TRACKING — REAL TIME ══ -->
+    <div class="panel" id="p-tracking">
+      <div class="th">
+        <div class="tid">Order #SSB-2847</div>
+        <div class="ttitle">Live Tracking</div>
+        <div class="tsub" id="track-sub">May 6, 2026 · Houston, TX</div>
+      </div>
+      <div class="scroll">
+        <div class="etaf">
+          <div class="etac">⏱️</div>
+          <div>
+            <div class="etal">Estimated Arrival</div>
+            <div class="etav" id="eta-val">3:30 PM</div>
+            <div class="etan" id="eta-note">~76 minutes away</div>
+            <div class="live-badge"><div class="live-dot"></div><div class="live-txt" id="live-txt">LIVE</div></div>
+          </div>
+        </div>
+        <div style="padding:12px 16px 3px;font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.8px">Progress</div>
+        <div style="padding:3px 13px 0">
+          <div class="progw"><div class="progf" id="prog-fill"></div></div>
+          <div class="progl"><span>Confirmed</span><span>Baking</span><span>On Way</span><span>Delivered</span></div>
+        </div>
+        <div class="tl" id="timeline">
+          <div class="tls" id="step-0">
+            <div class="tlcol"><div class="tln wait" id="node-0">✅</div><div class="tlline wait" id="line-0"></div></div>
+            <div class="tlcon"><div class="tlname dim" id="name-0">Order Confirmed</div><div class="tltime" id="time-0">Waiting…</div><div class="tl-status-tag" id="tag-0" style="display:none">Pending</div></div>
+          </div>
+          <div class="tls" id="step-1">
+            <div class="tlcol"><div class="tln wait" id="node-1">👩‍🍳</div><div class="tlline wait" id="line-1"></div></div>
+            <div class="tlcon"><div class="tlname dim" id="name-1">Baking in Progress</div><div class="tltime" id="time-1">—</div><div class="tl-status-tag" id="tag-1" style="display:none">Pending</div></div>
+          </div>
+          <div class="tls" id="step-2">
+            <div class="tlcol"><div class="tln wait" id="node-2">🚚</div><div class="tlline wait" id="line-2"></div></div>
+            <div class="tlcon"><div class="tlname dim" id="name-2">Out for Delivery</div><div class="tltime" id="time-2">—</div><div class="tl-status-tag" id="tag-2" style="display:none">Pending</div></div>
+          </div>
+          <div class="tls" id="step-3">
+            <div class="tlcol"><div class="tln wait" id="node-3">📦</div></div>
+            <div class="tlcon"><div class="tlname dim" id="name-3">Delivered</div><div class="tltime" id="time-3">—</div></div>
+          </div>
+        </div>
+        <div class="delivered-banner" id="delivered-banner">
+          <div class="db-icon">🎉</div>
+          <div class="db-title">Order Delivered!</div>
+          <div class="db-sub">Your order has arrived. Enjoy your Silver Spoon treats! 🩷</div>
+        </div>
+        <div class="mapstub"><span style="font-size:22px">🗺️</span><div class="mapstub-t">Live map · Houston, TX</div></div>
+      </div>
+    </div>
+
+    <!-- ══ CATERING ══ -->
+    <div class="panel" id="p-catering">
+      <div class="cath">
+        <div class="catht">Event Catering</div>
+        <div class="caths">From Houston backyard parties to corporate events — we bake for every occasion</div>
+      </div>
+      <div class="scroll" style="padding-top:14px">
+        <div class="pkg"><div class="pkgi">🎂</div><div style="flex:1"><div class="pkgn">Small Events</div><div class="pkgd">Up to 20 guests · Pastry &amp; dessert selection</div></div><div class="pkgp">From $250</div></div>
+        <div class="pkg"><div class="pkgi">🎉</div><div style="flex:1"><div class="pkgn">Birthdays &amp; Parties</div><div class="pkgd">Custom cake + 3 trays of assorted pastries</div></div><div class="pkgp">From $450</div></div>
+        <div class="pkg"><div class="pkgi">🏢</div><div style="flex:1"><div class="pkgn">Corporate Events</div><div class="pkgd">Branded packaging · Bulk orders · Net-30</div></div><div class="pkgp">Custom</div></div>
+
+        <!-- Quote Form -->
+        <div id="quote-form-wrap">
+          <div style="padding:10px 16px 8px;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--t1)">Request a Quote</div>
+          <div class="qcard">
+            <div class="qct">Tell us about your event</div>
+            <div class="fg"><label class="fl">Your Name</label><input class="fi" id="q-name" placeholder="Ruby Scott"/></div>
+            <div class="fg"><label class="fl">Phone Number</label><input class="fi" id="q-phone" placeholder="(713) 555-0192"/></div>
+            <div class="fg"><label class="fl">Event Date</label><input class="fi" id="q-date" placeholder="e.g. Aug 15, 2026"/></div>
+            <div class="fg"><label class="fl">Number of Guests</label><input class="fi" id="q-guests" placeholder="e.g. 50"/></div>
+            <div class="fg" style="margin-bottom:0"><label class="fl">Type of Event</label>
+              <select class="fi" id="q-type" style="appearance:none;cursor:pointer">
+                <option value="">Select event type…</option>
+                <option>Birthday Party</option>
+                <option>Wedding</option>
+                <option>Corporate Event</option>
+                <option>Baby Shower</option>
+                <option>Graduation</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <button class="qbtn" style="margin-top:10px" onclick="submitQuote()">Send Quote Request 🎉</button>
+          </div>
+        </div>
+
+        <!-- Quote Success Screen -->
+        <div class="quote-success" id="quote-success">
+          <div class="qs-icon">✅</div>
+          <div class="qs-title">Quote Request Sent!</div>
+          <div class="qs-sub">Thank you! We've received your request and will get back to you within <b>2 hours</b> with a personalised quote.</div>
+          <div class="qs-ref">
+            <div class="qs-ref-label">Your Reference Number</div>
+            <div class="qs-ref-num" id="qs-ref-num">SSB-Q-0000</div>
+          </div>
+          <div class="qs-details">
+            <div class="qs-det-title">📋 Your Submission</div>
+            <div class="qs-row"><span class="qs-label">Name</span><span class="qs-val" id="qs-name">—</span></div>
+            <div class="qs-row"><span class="qs-label">Phone</span><span class="qs-val" id="qs-phone">—</span></div>
+            <div class="qs-row"><span class="qs-label">Event Date</span><span class="qs-val" id="qs-date">—</span></div>
+            <div class="qs-row"><span class="qs-label">Guests</span><span class="qs-val" id="qs-guests">—</span></div>
+            <div class="qs-row"><span class="qs-label">Event Type</span><span class="qs-val" id="qs-type">—</span></div>
+          </div>
+          <button class="qs-back-btn" onclick="resetQuote()">Submit Another Request</button>
+        </div>
+
+        <div style="height:16px"></div>
+      </div>
+    </div>
+
+    <!-- ══ PROFILE ══ -->
+    <div class="panel" id="p-profile">
+      <div class="ph">
+        <div class="avar">👩🏾</div>
+        <div class="pname">Ruby Scott</div>
+        <div class="pphone">(713) 555-0192</div>
+      </div>
+      <div class="scroll" style="padding-top:12px">
+        <div class="sec" style="padding-top:4px">Recent Orders</div>
+        <div class="ocard"><div class="ocimg">🎂</div><div><div class="ocn">Strawberry Dream Cake</div><div class="ocd">May 1, 2026</div><button class="reorder">🔄 Reorder</button></div><div class="ocp">$70.00</div></div>
+        <div class="ocard"><div class="ocimg">🧁</div><div><div class="ocn">Red Velvet Cupcakes ×2</div><div class="ocd">Apr 22, 2026</div><button class="reorder">🔄 Reorder</button></div><div class="ocp">$44.00</div></div>
+        <div class="ocard"><div class="ocimg">🥐</div><div><div class="ocn">Croissant Basket</div><div class="ocd">Apr 10, 2026</div><button class="reorder">🔄 Reorder</button></div><div class="ocp">$38.00</div></div>
+        <div class="sec">Contact Details</div>
+        <div class="contact-card">
+          <div class="cc-title">My Information</div>
+          <div class="cc-row"><div class="cc-icon">👩🏾</div><div><div class="cc-lbl">Full Name</div><div class="cc-val">Ruby Scott</div></div></div>
+          <div class="cc-row"><div class="cc-icon">📞</div><div><div class="cc-lbl">Phone</div><div class="cc-val">(713) 555-0192</div></div></div>
+          <div class="cc-row"><div class="cc-icon">✉️</div><div><div class="cc-lbl">Email</div><div class="cc-val">rubyscott457@gmail.com</div></div></div>
+        </div>
+        <div class="sec" style="padding-top:4px">Saved Address</div>
+        <div class="contact-card" style="margin-bottom:20px">
+          <div class="cc-title">Delivery Address</div>
+          <div class="cc-row"><div class="cc-icon">📍</div><div><div class="cc-lbl">Street</div><div class="cc-val">4821 Westheimer Rd, Apt 3B</div></div></div>
+          <div class="cc-row"><div class="cc-icon">🏙️</div><div><div class="cc-lbl">City / State / ZIP</div><div class="cc-val">Houston, TX 77056</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB BAR -->
+    <div class="tabs">
+      <div class="tab-row">
+        <div class="tab on"  id="t-home"     onclick="show('home')">    <div class="tab-i">🏠</div><div class="tab-l">Home</div></div>
+        <div class="tab"     id="t-menu"     onclick="show('menu')">    <div class="tab-i">🍰</div><div class="tab-l">Menu</div></div>
+        <div class="tab"     id="t-basket"   onclick="show('basket')">  <div class="tab-i">🧺</div><div class="tab-l">Basket</div></div>
+        <div class="tab"     id="t-tracking" onclick="show('tracking')"><div class="tab-i">🚚</div><div class="tab-l">Track</div></div>
+        <div class="tab"     id="t-profile"  onclick="show('profile')"> <div class="tab-i">👤</div><div class="tab-l">Profile</div></div>
+      </div>
+      <div class="hbar-wrap"><div class="hbar"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- JUMP PILLS -->
+<div class="pills">
+  <div class="pill on"  id="pill-home"     onclick="show('home')">🏠 Home</div>
+  <div class="pill"     id="pill-menu"     onclick="show('menu')">🍰 Menu</div>
+  <div class="pill"     id="pill-basket"   onclick="show('basket')">🧺 Basket</div>
+  <div class="pill"     id="pill-tracking" onclick="show('tracking')">🚚 Tracking</div>
+  <div class="pill"     id="pill-catering" onclick="show('catering')">🎉 Catering</div>
+  <div class="pill"     id="pill-profile"  onclick="show('profile')">👤 Profile</div>
+</div>
+
+<script>
+/* ─── NAV ─── */
+const TAB_IDS = ['home','menu','basket','tracking','profile'];
+function show(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  const panel = document.getElementById('p-'+id);
+  if (panel) panel.classList.add('on');
+  const s = panel && panel.querySelector('.scroll');
+  if (s) s.scrollTop = 0;
+  TAB_IDS.forEach(t => { const el=document.getElementById('t-'+t); if(el) el.classList.toggle('on',t===id); });
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  const pill = document.getElementById('pill-'+id);
+  if (pill) pill.classList.add('on');
+  if (id === 'tracking') startTracking();
+}
+
+/* ─── MENU ─── */
+function switchCat(el) {
+  document.querySelectorAll('.mtab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  const cat = el.dataset.cat;
+  document.querySelectorAll('.cat-section').forEach(s => s.classList.remove('on'));
+  document.getElementById('cat-'+cat).classList.add('on');
+  document.getElementById('menu-scroll').scrollTop = 0;
+}
+function showMenuCat(cat) {
+  document.querySelectorAll('.mtab').forEach(t => t.classList.toggle('on', t.dataset.cat===cat));
+  document.querySelectorAll('.cat-section').forEach(s => s.classList.remove('on'));
+  document.getElementById('cat-'+cat).classList.add('on');
+  show('menu');
+}
+
+/* ─── PRODUCT ─── */
+let basePrice=70, sizeMod=0, flavorMod=0, currentEmoji='🎂', currentName='Strawberry Dream Cake';
+function showProduct(emoji, name, price, tag, desc) {
+  basePrice=price; sizeMod=0; flavorMod=0; currentEmoji=emoji; currentName=name;
+  document.getElementById('prod-emoji').textContent = emoji;
+  document.getElementById('prod-title').textContent = name;
+  document.getElementById('prod-tag').textContent   = tag;
+  document.getElementById('prod-desc').textContent  = desc;
+  document.querySelectorAll('#size-chips .chip').forEach((c,i) => c.classList.toggle('on', i===1));
+  document.querySelectorAll('#flavor-chips .chip').forEach((c,i) => c.classList.toggle('on', i===0));
+  updateProductPrice(); show('order');
+}
+function pickOption(el, group) {
+  el.closest('.chips').querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  const mod = parseFloat(el.dataset.mod)||0;
+  if(group==='size') sizeMod=mod;
+  if(group==='flavor') flavorMod=mod;
+  updateProductPrice();
+}
+function updateProductPrice() {
+  const t = basePrice+sizeMod+flavorMod;
+  document.getElementById('prod-price-disp').textContent = '$'+t.toFixed(2);
+  document.getElementById('prod-add-btn').textContent = '🧺 Add to Basket — $'+t.toFixed(2);
+}
+
+/* ─── BASKET ─── */
+let basket=[
+  {emoji:'🎂',name:'Strawberry Dream Cake',sub:'Medium · Original',price:70,qty:1},
+  {emoji:'🧁',name:'Red Velvet Cupcakes',sub:'Dozen',price:22,qty:1},
+  {emoji:'🥐',name:'Butter Croissants',sub:'Fresh baked',price:13.50,qty:1},
+];
+let deliveryFee=4.99, isDelivery=true;
+const TAX=0.03;
+
+function addToBasket() {
+  const price=basePrice+sizeMod+flavorMod;
+  const sEl=document.querySelector('#size-chips .chip.on');
+  const fEl=document.querySelector('#flavor-chips .chip.on');
+  const s=sEl?sEl.textContent.replace(/[−+$\d.]/g,'').trim():'Medium';
+  const f=fEl?fEl.textContent.replace(/[+$\d.]/g,'').trim():'Original';
+  const ex=basket.find(i=>i.name===currentName&&i.sub===s+' · '+f);
+  if(ex) ex.qty++;
+  else basket.push({emoji:currentEmoji,name:currentName,sub:s+' · '+f,price,qty:1});
+  renderBasket(); show('basket');
+}
+function renderBasket() {
+  const c=document.getElementById('basket-items');
+  if(!basket.length) {
+    c.innerHTML=`<div class="empty-basket"><div class="eb-icon">🧺</div><div class="eb-title">Basket is empty</div><div class="eb-sub">Browse the menu and add some treats!</div><button class="eb-btn" onclick="show('menu')">Browse Menu →</button></div>`;
+    document.getElementById('basket-count').textContent='0 items';
+  } else {
+    const total=basket.reduce((s,i)=>s+i.qty,0);
+    document.getElementById('basket-count').textContent=total+' item'+(total!==1?'s':'');
+    c.innerHTML=basket.map((it,i)=>`
+      <div class="bi">
+        <div class="bi-thumb">${it.emoji}</div>
+        <div style="flex:1"><div class="bi-name">${it.name}</div><div class="bi-sub">${it.sub}</div></div>
+        <div class="bi-right">
+          <div class="bi-price">$${(it.price*it.qty).toFixed(2)}</div>
+          <div class="qty-ctrl">
+            <button class="qty-btn qty-minus" onclick="changeQty(${i},-1)">−</button>
+            <span class="qty-num">${it.qty}</span>
+            <button class="qty-btn qty-plus" onclick="changeQty(${i},1)">+</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  updateSummary();
+}
+function changeQty(i, d) { basket[i].qty+=d; if(basket[i].qty<=0) basket.splice(i,1); renderBasket(); }
+function updateSummary() {
+  const sub=basket.reduce((s,i)=>s+i.price*i.qty,0);
+  const fee=isDelivery&&basket.length?deliveryFee:0;
+  const tax=sub*TAX, total=sub+fee+tax;
+  document.getElementById('sum-sub').textContent='$'+sub.toFixed(2);
+  document.getElementById('sum-del').textContent=isDelivery?'$'+fee.toFixed(2):'Free (Pickup)';
+  document.getElementById('sum-tax').textContent='$'+tax.toFixed(2);
+  document.getElementById('sum-total').textContent='$'+total.toFixed(2);
+  document.getElementById('place-btn').textContent='Place Order — $'+total.toFixed(2)+' →';
+}
+function setDelivery(on) {
+  isDelivery=on;
+  document.getElementById('del-btn').classList.toggle('on',on);
+  document.getElementById('pic-btn').classList.toggle('on',!on);
+  document.getElementById('addr-section').style.display=on?'block':'none';
+  if(!on){ deliveryFee=0; updateSummary(); }
+}
+
+/* ─── AUTO DELIVERY CALCULATION ─── */
+let calcTimer=null;
+// Tiers based on ZIP proximity to shop (77056) — simulates real geocoding
+function estimateFromZip(zip) {
+  const shopZip=77056, z=parseInt(zip);
+  if(isNaN(z)||zip.length<5) return null;
+  const d=Math.abs(z-shopZip);
+  if(d<=3)  return {miles:'0.5 – 2',  fee:4.99,  time:'10–20 mins',  label:'Very close'};
+  if(d<=12) return {miles:'2 – 5',    fee:8.99,  time:'20–30 mins',  label:'Nearby'};
+  if(d<=40) return {miles:'5 – 10',   fee:13.99, time:'30–45 mins',  label:'Houston area'};
+  if(d<=100)return {miles:'10 – 20',  fee:18.99, time:'45–65 mins',  label:'Wider Houston'};
+  return      {miles:'20+',           fee:24.99, time:'65–90 mins',  label:'Extended range'};
+}
+
+function onAddressInput() {
+  const street=document.getElementById('addr-street').value.trim();
+  const city  =document.getElementById('addr-city').value.trim();
+  const zip   =document.getElementById('addr-zip').value.trim();
+  const state =document.getElementById('addr-state').value.trim();
+  const hint  =document.getElementById('no-addr-hint');
+  const loading=document.getElementById('calc-loading');
+  const result =document.getElementById('calc-result');
+  // Reset result when user edits
+  result.style.display='none';
+  clearTimeout(calcTimer);
+  if(!street||!zip||zip.length<5){
+    hint.style.display='block'; loading.style.display='none'; return;
+  }
+  // All key fields filled — start calculating
+  hint.style.display='none';
+  loading.style.display='flex';
+  document.getElementById('calc-loading-txt').textContent='Calculating route from shop…';
+  calcTimer=setTimeout(()=>{
+    const est=estimateFromZip(zip);
+    if(!est){ loading.style.display='none'; hint.style.display='block'; return; }
+    loading.style.display='none';
+    result.style.display='block';
+    deliveryFee=est.fee;
+    document.getElementById('calc-fee-txt').textContent='$'+est.fee.toFixed(2)+' delivery';
+    document.getElementById('calc-to-addr').textContent=street+(city?', '+city:'')+(state?' '+state:'');
+    document.getElementById('calc-dist').textContent=est.miles+' miles  ('+est.label+')';
+    document.getElementById('calc-time').textContent=est.time;
+    updateSummary();
+  }, 1600);
+}
+function placeOrder() { startTracking(); show('tracking'); }
+
+/* ─── PAYMENT ─── */
+function pickPay(el, type) {
+  el.closest('.pay-grid').querySelectorAll('.pay-opt').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('card-form').classList.toggle('show',type==='card');
+}
+function fmtCard(input) { let v=input.value.replace(/\D/g,'').substring(0,16); input.value=v.replace(/(.{4})/g,'$1  ').trim(); }
+function fmtExpiry(input) { let v=input.value.replace(/\D/g,'').substring(0,4); if(v.length>=3) v=v.substring(0,2)+' / '+v.substring(2); input.value=v; }
+
+/* ─── REAL-TIME TRACKING ─── */
+let trackInterval=null, trackStep=0, trackStarted=false;
+const STEPS=[
+  {label:'Order Confirmed',  emoji:'✅', tag:'Confirmed',    mins:0},
+  {label:'Baking in Progress',emoji:'👩‍🍳',tag:'Baking…',      mins:8},
+  {label:'Out for Delivery', emoji:'🚚', tag:'On the way!',  mins:22},
+  {label:'Delivered',        emoji:'📦', tag:'Delivered! 🎉',mins:40},
+];
+const PROG=[12,40,72,100];
+function getNow() {
+  const d=new Date(); let h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';
+  h=h%12||12; return h+':'+(m<10?'0'+m:m)+' '+ap;
+}
+function startTracking() {
+  if(trackStarted) return;
+  trackStarted=true; trackStep=0;
+  // Reset all nodes
+  for(let i=0;i<4;i++){
+    document.getElementById('node-'+i).className='tln wait';
+    document.getElementById('name-'+i).className='tlname dim';
+    document.getElementById('time-'+i).textContent='—';
+    if(i<3) document.getElementById('line-'+i).className='tlline wait';
+    if(i<3){ const tg=document.getElementById('tag-'+i); tg.style.display='none'; }
+  }
+  document.getElementById('prog-fill').style.width='0%';
+  document.getElementById('delivered-banner').classList.remove('show');
+  advanceStep();
+  trackInterval=setInterval(()=>{ trackStep++; if(trackStep>=4){ clearInterval(trackInterval); return; } advanceStep(); },5000);
+  startCountdown();
+}
+function advanceStep() {
+  const i=trackStep;
+  if(i>=4) return;
+  // Mark previous as done
+  for(let j=0;j<i;j++){
+    document.getElementById('node-'+j).className='tln done';
+    document.getElementById('name-'+j).className='tlname';
+    if(j<3) document.getElementById('line-'+j).className='tlline done';
+    if(j<3){ const tg=document.getElementById('tag-'+j); tg.style.display='none'; }
+  }
+  // Mark current as active
+  document.getElementById('node-'+i).className='tln now';
+  document.getElementById('name-'+i).className='tlname';
+  document.getElementById('time-'+i).textContent=getNow();
+  if(i<3){ const tg=document.getElementById('tag-'+i); tg.textContent=STEPS[i].tag; tg.style.display='inline-flex'; }
+  document.getElementById('prog-fill').style.width=PROG[i]+'%';
+  if(i===3){
+    document.getElementById('node-3').className='tln done';
+    document.getElementById('delivered-banner').classList.add('show');
+    document.getElementById('eta-note').textContent='Delivered!';
+    document.getElementById('live-txt').textContent='DONE';
+  }
+}
+let countdownVal=76;
+function startCountdown() {
+  const interval=setInterval(()=>{
+    if(trackStep>=3){ clearInterval(interval); return; }
+    countdownVal--; if(countdownVal<0) countdownVal=0;
+    document.getElementById('eta-note').textContent='~'+countdownVal+' min'+(countdownVal!==1?'s':'')+' away';
+  },3000);
+}
+
+/* ─── CATERING QUOTE ─── */
+function submitQuote() {
+  const name   = document.getElementById('q-name').value.trim() || 'Not provided';
+  const phone  = document.getElementById('q-phone').value.trim() || 'Not provided';
+  const date   = document.getElementById('q-date').value.trim() || 'Not provided';
+  const guests = document.getElementById('q-guests').value.trim() || 'Not provided';
+  const type   = document.getElementById('q-type').value || 'Not provided';
+  const ref    = 'SSB-Q-'+Math.floor(1000+Math.random()*9000);
+  document.getElementById('qs-name').textContent   = name;
+  document.getElementById('qs-phone').textContent  = phone;
+  document.getElementById('qs-date').textContent   = date;
+  document.getElementById('qs-guests').textContent = guests;
+  document.getElementById('qs-type').textContent   = type;
+  document.getElementById('qs-ref-num').textContent= ref;
+  document.getElementById('quote-form-wrap').style.display='none';
+  document.getElementById('quote-success').classList.add('show');
+  document.querySelector('#p-catering .scroll').scrollTop=0;
+}
+function resetQuote() {
+  document.getElementById('quote-form-wrap').style.display='block';
+  document.getElementById('quote-success').classList.remove('show');
+  ['q-name','q-phone','q-date','q-guests'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('q-type').selectedIndex=0;
+}
+
+/* ─── INIT ─── */
+renderBasket();
+</script>
+</body>
+</html>
